@@ -1,8 +1,36 @@
+<script setup lang="ts">
+import EventCard from '@/components/EventCard.vue'
+import EventInfo from '@/components/EventInfo.vue'
+import type { Event } from '@/types'
+import { ref, onMounted } from 'vue'
+import EventService from '@/services/EventService'
+
+const events = ref<Event[]>(null)
+onMounted(() => {
+
+ EventService.getEvents()
+ .then((response) => {
+  events.value = response.data
+  })
+  .catch((error) => {
+    console.error('There was an error!', error)
+  })
+})
+</script>
+
 <template>
-  <h2>Event List View</h2>
-  <!-- 你可以在这里添加事件列表内容 -->
+  <h1>Events For Good</h1>
+  <!-- new element -->
+  <div class="events">
+    <EventCard v-for="event in events" :key="event.id" :event="event" />
+    <EventInfo v-for="event in events" :key="'info-' + event.id" :event="event" />
+  </div>
 </template>
 
-<script setup lang="ts">
-// 可根据需要添加逻辑
-</script>
+<style scoped>
+.events {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+</style>
